@@ -1,9 +1,9 @@
 [project]
 name = "meeting_room_booking"
 authors = [
-    { name = "veeresh ", email = "veeresh@gmail.com"}
+    { name = "Viresh", email = "viresh@gmail.com"}
 ]
-description = "anything"
+description = "A simple meeting room booking system"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

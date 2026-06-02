@@ -1,6 +1,6 @@
 ### Meeting Room Booking
 
-anything
+A simple meeting room booking system
 
 ### Installation
 

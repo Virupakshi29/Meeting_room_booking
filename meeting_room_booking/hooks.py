@@ -1,8 +1,8 @@
 app_name = "meeting_room_booking"
 app_title = "Meeting Room Booking"
-app_publisher = "veeresh "
-app_description = "anything"
-app_email = "veeresh@gmail.com"
+app_publisher = "Viresh"
+app_description = "A simple meeting room booking system"
+app_email = "viresh@gmail.com"
 app_license = "mit"
 
 # Apps
