@@ -1,196 +1,314 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Meeting Room Booking</title>
+<title>Meeting Room System</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef2f7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        .box {
-            background: white;
-            width: 430px;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 0 18px rgba(0,0,0,0.15);
-        }
-
-        h2 {
-            text-align: center;
-            color: #1f2937;
-        }
-
-        label {
-            font-weight: bold;
-            margin-top: 12px;
-            display: block;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 11px;
-            margin-top: 6px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 12px;
-            background: #2563eb;
-            color: white;
-            font-size: 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        #bookingForm {
-            display: none;
-        }
-
-        .message {
-            text-align: center;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-    </style>
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f7;
+    margin: 0;
+}
+.box {
+    width: 430px;
+    background: white;
+    margin: 80px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px #ccc;
+}
+.dashboard {
+    width: 1000px;
+    background: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px #ccc;
+}
+input, select, button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.reject, .cancel {
+    background: #dc2626;
+}
+.card {
+    display: inline-block;
+    width: 200px;
+    background: #f1f5f9;
+    margin: 10px;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+.hidden {
+    display: none;
+}
+.success {
+    color: green;
+    text-align: center;
+    font-weight: bold;
+}
+.error {
+    color: red;
+    text-align: center;
+    font-weight: bold;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+th {
+    background: #2563eb;
+    color: white;
+}
+</style>
 </head>
 
 <body>
 
-<div class="box">
+<div id="registerBox" class="box">
+    <h2>Register</h2>
+    <input id="reg_name" placeholder="Full Name">
+    <input id="reg_email" placeholder="Email">
+    <input id="reg_password" type="password" placeholder="Password">
+    <button onclick="registerUser()">Register</button>
+    <p id="reg_msg"></p>
 
-    <div id="registerForm">
-        <h2>User Registration</h2>
+    <p>Already have account?</p>
+    <button onclick="showLogin()">Login</button>
+</div>
 
-        <label>Full Name</label>
-        <input type="text" id="full_name" placeholder="Enter full name">
+<div id="loginBox" class="box hidden">
+    <h2>Login</h2>
+    <input id="login_email" placeholder="Email">
+    <input id="login_password" type="password" placeholder="Password">
+    <button onclick="loginUser()">Login</button>
+    <p id="login_msg"></p>
 
-        <label>User ID / Email</label>
-        <input type="email" id="reg_email" placeholder="Enter email">
+    <p>New user?</p>
+    <button onclick="showRegister()">Register</button>
+</div>
 
-        <label>Password</label>
-        <input type="password" id="password" placeholder="Enter password">
+<div id="dashboardBox" class="dashboard hidden">
+    <h2>Meeting Room Dashboard</h2>
+    <p id="role_info" style="text-align:center;font-weight:bold;"></p>
 
-        <button onclick="register_user()">Register</button>
-
-        <p id="reg_message" class="message"></p>
+    <div class="card">
+        <h3 id="total_rooms">0</h3>
+        <p>Total Rooms</p>
     </div>
 
-    <div id="bookingForm">
-        <h2>Meeting Room Booking</h2>
-
-        <label>User ID / Email</label>
-        <input type="email" id="user" readonly>
-
-        <label>Select Room</label>
-        <select id="room">
-            <option value="">Loading rooms...</option>
-        </select>
-
-        <label>Date</label>
-        <input type="date" id="date">
-
-        <label>Start Time</label>
-        <input type="time" id="start_time">
-
-        <label>End Time</label>
-        <input type="time" id="end_time">
-
-        <button onclick="book_room()">Book Room</button>
-
-        <p id="book_message" class="message"></p>
+    <div class="card">
+        <h3 id="available_rooms_count">0</h3>
+        <p>Available Rooms</p>
     </div>
 
+    <div class="card">
+        <h3 id="booked_rooms_count">0</h3>
+        <p>Busy Rooms</p>
+    </div>
+
+    <div class="card">
+        <h3 id="total_bookings">0</h3>
+        <p>Total Bookings</p>
+    </div>
+
+    <h3>Book Room</h3>
+
+    <select id="room"></select>
+    <input id="date" type="date">
+    <input id="start_time" type="time">
+    <input id="end_time" type="time">
+
+    <button onclick="bookRoom()">Book Room</button>
+    <p id="book_msg"></p>
+
+    <h3>Available Rooms</h3>
+    <ul id="available_list"></ul>
+
+    <h3>Busy Rooms</h3>
+    <ul id="booked_list"></ul>
+
+    <h3>Bookings</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>User</th>
+                <th>Room</th>
+                <th>Date</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="booking_table"></tbody>
+    </table>
 </div>
 
 <script>
-function register_user() {
-    let formData = new FormData();
-    formData.append("full_name", document.getElementById("full_name").value);
-    formData.append("email", document.getElementById("reg_email").value);
-    formData.append("password", document.getElementById("password").value);
+let currentUser = "";
+let currentRole = "";
 
-    fetch('/api/method/meeting_room_booking.api.register_user', {
-        method: 'POST',
-        body: formData
-    })
-    .then(res => res.json())
+function showLogin() {
+    document.getElementById("registerBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function showRegister() {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("registerBox").classList.remove("hidden");
+}
+
+function registerUser() {
+    let name = document.getElementById("reg_name").value;
+    let email = document.getElementById("reg_email").value;
+    let password = document.getElementById("reg_password").value;
+
+    fetch(`/api/method/meeting_room_booking.api.register_user?full_name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`)
+    .then(r => r.json())
     .then(data => {
-        let msg = document.getElementById("reg_message");
-        msg.innerHTML = data.message;
+        document.getElementById("reg_msg").innerHTML = data.message;
+        document.getElementById("reg_msg").className = "success";
 
-        if (
-            data.message === "User registered successfully" ||
-            data.message === "User already registered"
-        ) {
-            msg.style.color = "green";
-
-            document.getElementById("user").value =
-                document.getElementById("reg_email").value;
-
-            document.getElementById("registerForm").style.display = "none";
-            document.getElementById("bookingForm").style.display = "block";
-
-            load_rooms();
-        } else {
-            msg.style.color = "red";
+        if (data.message === "Registered successfully") {
+            showLogin();
         }
     });
 }
 
-function load_rooms() {
-    fetch('/api/method/meeting_room_booking.api.get_rooms')
-    .then(res => res.json())
+function loginUser() {
+    let email = document.getElementById("login_email").value;
+    let password = document.getElementById("login_password").value;
+
+    fetch(`/api/method/meeting_room_booking.api.login_user?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`)
+    .then(r => r.json())
     .then(data => {
+        let res = data.message;
+
+        if (res.message === "Login successful") {
+            currentUser = res.user;
+            currentRole = res.role;
+
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("dashboardBox").classList.remove("hidden");
+
+            document.getElementById("role_info").innerHTML =
+                "Logged in as: " + currentRole + " (" + currentUser + ")";
+
+            loadDashboard();
+        } else {
+            document.getElementById("login_msg").innerHTML = res.message;
+            document.getElementById("login_msg").className = "error";
+        }
+    });
+}
+
+function loadDashboard() {
+    fetch(`/api/method/meeting_room_booking.api.get_dashboard_data?user=${encodeURIComponent(currentUser)}&role=${encodeURIComponent(currentRole)}`)
+    .then(r => r.json())
+    .then(data => {
+        let d = data.message;
+
+        document.getElementById("total_rooms").innerHTML = d.total_rooms;
+        document.getElementById("available_rooms_count").innerHTML = d.available_rooms.length;
+        document.getElementById("booked_rooms_count").innerHTML = d.booked_rooms.length;
+        document.getElementById("total_bookings").innerHTML = d.total_bookings;
+
         let roomSelect = document.getElementById("room");
-        roomSelect.innerHTML = '<option value="">Select Room</option>';
+        roomSelect.innerHTML = "<option value=''>Select Room</option>";
 
-        data.message.forEach(room => {
-            let option = document.createElement("option");
-            option.value = room.name;
-            option.text = room.name;
-            roomSelect.appendChild(option);
+        d.available_rooms.forEach(room => {
+            roomSelect.innerHTML += `<option value="${room}">${room}</option>`;
         });
+
+        document.getElementById("available_list").innerHTML =
+            d.available_rooms.map(room => `<li>${room}</li>`).join("");
+
+        document.getElementById("booked_list").innerHTML =
+            d.booked_rooms.map(room => `<li>${room}</li>`).join("");
+
+        let rows = "";
+
+        d.bookings.forEach(b => {
+            let action = "-";
+
+            if (currentRole === "Admin" && b.status === "Pending") {
+                action = `
+                    <button onclick="adminUpdate('${b.name}', 'Approved')">Approve</button>
+                    <button class="reject" onclick="adminUpdate('${b.name}', 'Rejected')">Reject</button>
+                `;
+            }
+
+            if (currentRole === "User" && b.status === "Pending") {
+                action = `<button class="cancel" onclick="cancelBooking('${b.name}')">Cancel</button>`;
+            }
+
+            rows += `
+                <tr>
+                    <td>${b.name}</td>
+                    <td>${b.user}</td>
+                    <td>${b.room}</td>
+                    <td>${b.date}</td>
+                    <td>${b.start_time}</td>
+                    <td>${b.end_time}</td>
+                    <td>${b.status}</td>
+                    <td>${action}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("booking_table").innerHTML = rows;
     });
 }
 
-function book_room() {
-    let formData = new FormData();
-    formData.append("user", document.getElementById("user").value);
-    formData.append("room", document.getElementById("room").value);
-    formData.append("date", document.getElementById("date").value);
-    formData.append("start_time", document.getElementById("start_time").value);
-    formData.append("end_time", document.getElementById("end_time").value);
+function bookRoom() {
+    let room = document.getElementById("room").value;
+    let date = document.getElementById("date").value;
+    let start = document.getElementById("start_time").value;
+    let end = document.getElementById("end_time").value;
 
-    fetch('/api/method/meeting_room_booking.api.create_booking', {
-        method: 'POST',
-        body: formData
-    })
-    .then(res => res.json())
+    fetch(`/api/method/meeting_room_booking.api.create_booking?user=${encodeURIComponent(currentUser)}&room=${encodeURIComponent(room)}&date=${encodeURIComponent(date)}&start_time=${encodeURIComponent(start)}&end_time=${encodeURIComponent(end)}`)
+    .then(r => r.json())
     .then(data => {
-        let msg = document.getElementById("book_message");
-        msg.innerHTML = data.message;
+        document.getElementById("book_msg").innerHTML = data.message;
+        document.getElementById("book_msg").className = "success";
+        loadDashboard();
+    });
+}
 
-        if (data.message.includes("successfully")) {
-            msg.style.color = "green";
-        } else {
-            msg.style.color = "red";
-        }
+function cancelBooking(bookingId) {
+    fetch(`/api/method/meeting_room_booking.api.cancel_booking?user=${encodeURIComponent(currentUser)}&booking_id=${encodeURIComponent(bookingId)}`)
+    .then(r => r.json())
+    .then(data => {
+        alert(data.message);
+        loadDashboard();
+    });
+}
+
+function adminUpdate(bookingId, status) {
+    fetch(`/api/method/meeting_room_booking.api.admin_update_status?user=${encodeURIComponent(currentUser)}&booking_id=${encodeURIComponent(bookingId)}&status=${encodeURIComponent(status)}`)
+    .then(r => r.json())
+    .then(data => {
+        alert(data.message);
+        loadDashboard();
     });
 }
 </script>
