@@ -1,5 +1,4 @@
-import frappe
-from frappe.auth import LoginManager
+import frappe from frappe.auth import LoginManager
 
 
 @frappe.whitelist(allow_guest=True)
